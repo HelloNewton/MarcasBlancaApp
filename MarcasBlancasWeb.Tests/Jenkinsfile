@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+    stages {
+        stage('Clonar el repositorio') {
+            steps {
+                echo 'Descargando el proyecto desde un repositorio Git...'
+                git branch: 'main', url: 'https://github.com/HelloNewton/MarcasBlancaApp.git'
+            }
+        }
+        stage('Restaurar dependencias') {
+            steps {
+                echo 'Ejecutar el comando correspondiente de .NET: dotnet restore'
+                sh 'dotnet restore'
+            }
+        }
+        stage('Construir') {
+            steps {
+                echo 'Ejecutar el comando correspondiente de .NET: dotnet build'
+                sh 'dotnet build --no-restore'
+            }
+        }
+        stage('Ejecutar pruebas') {
+            steps {
+                echo 'Ejecutar: dotnet test'
+                sh 'dotnet test --no-build'
+            }
+        }
+        stage('Publicar la aplicación') {
+            steps {
+                echo 'Generar una versión lista para despliegue: dotnet publish'
+                sh 'dotnet publish MarcasBlancasWeb/MarcasBlancasWeb.csproj -c Release -o ./publish_output'
+            }
+        }
+    }
+}
